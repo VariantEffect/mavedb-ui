@@ -73,4 +73,4 @@ MaveDB is open source under the [AGPLv3 license](https://www.gnu.org/licenses/ag
 
 - [mavedb-api](https://github.com/VariantEffect/mavedb-api) -- Backend API server
 - [mavedb-ui](https://github.com/VariantEffect/mavedb-ui) -- Web frontend
-- [dcd-mapping](https://github.com/VariantEffect/dcd-mapping2) -- Variant mapping pipeline
+- [dcd-mapping](https://github.com/VariantEffect/dcd_mapping2) -- Variant mapping pipeline

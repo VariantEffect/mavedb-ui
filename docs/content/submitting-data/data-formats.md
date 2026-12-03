@@ -2,6 +2,22 @@
 
 MaveDB accepts and provides data tables in CSV format. Each row of the data table describes a single variant, and variants are described using [MAVE-HGVS](https://www.mavedb.org/docs/mavehgvs/index.html) format. Each non-variant column must contain a single consistent data type (e.g., all numeric or all string values). For an overview of how data tables fit into the MaveDB data model, see [Key Concepts](../getting-started/key-concepts.md).
 
+## File rules
+
+These rules apply to both score and count files.
+
+- **Comma-delimited.** Semicolon- and tab-delimited files are rejected.
+- **UTF-8 encoded.** A file saved from Excel as "CSV UTF-8" is fine, and so are Windows line endings.
+- **No double quotes** around column names or values. R's `write.csv()` quotes every string by default, so use `write.csv(x, "scores.csv", quote = FALSE, row.names = FALSE)`. Files written by pandas with `df.to_csv("scores.csv", index=False)` need no change.
+- **Standard column names in lower case:** `hgvs_nt`, `hgvs_splice`, `hgvs_pro`, `score` and `guide_sequence`.
+- **No spaces** before or after a variant.
+- **One row per variant**, with no blank rows.
+- **Fill a variant column on every row, or leave it out.** A variant column that is filled on some rows and empty on others currently fails validation.
+
+### Missing values
+
+Leave a cell empty, or use any of `NA`, `NaN`, `None`, `null`, `nil`, `N/A`, `undefined` or `-` (in any capitalization), to mark a missing value. Spreadsheet error values such as `#DIV/0!` or `#VALUE!` are not read as missing, and a numeric column that contains one is rejected.
+
 ## Variant columns
 
 For both score and count data tables, there are three variant columns:
@@ -13,26 +29,45 @@ For both score and count data tables, there are three variant columns:
 `hgvs_nt` and `hgvs_pro` variants are required to be described in relation to the score set [target](targets.md).
 
 !!! tip
-    You must supply at least one of `hgvs_nt` or `hgvs_pro` for each variant, but you can include both if you have them.
+    Every row needs a variant in the [index column](#index-column): `hgvs_nt` if your file has it, otherwise `hgvs_pro`. You can include both columns if you have both.
 
-All variants must be described in [MAVE-HGVS](https://www.mavedb.org/docs/mavehgvs/index.html) format, which is a subset of the [HGVS](https://varnomen.hgvs.org/) format. This includes using the appropriate prefix (`c.` for coding DNA, `n.` for non-coding DNA, `p.` for protein, and `g.` for genomic DNA when the dataset has an `hgvs_splice` column) and using brackets for complex variants that affect multiple positions (e.g., `c.[123A>G;125T>C]`).
+All variants must be described in [MAVE-HGVS](https://www.mavedb.org/docs/mavehgvs/index.html) format, which is a subset of the [HGVS](https://varnomen.hgvs.org/) format. Use brackets for variants that affect multiple positions (e.g., `c.[123A>G;125T>C]`).
+
+Protein variants must use three-letter amino acid codes, with `Ter` for a stop codon: `p.Met1Val`, `p.Asp2Ter`, `p.Asp2=`. One-letter codes (`p.M1V`), `*` for a stop codon (`p.Asp2*`) and lower-case codes (`p.met1val`) are rejected.
+
+### Variant prefixes
+
+Every variant in a column must use the same prefix, and the prefix MaveDB expects depends on which variant columns your file fills:
+
+| Variant columns you fill | `hgvs_nt` prefix | `hgvs_pro` prefix | `hgvs_splice` prefix |
+|---|---|---|---|
+| `hgvs_nt` only | `n.` | | |
+| `hgvs_pro` only | | `p.` | |
+| `hgvs_nt` and `hgvs_pro` | `c.` | `p.` | |
+| `hgvs_nt`, `hgvs_splice` and `hgvs_pro` | `g.` | `p.` | `c.` |
+| `hgvs_nt` and `hgvs_splice` | `g.` | | `n.` |
+
+!!! warning "Nucleotide variants without protein variants use `n.`"
+    For a [sequence-based target](targets.md#sequence-based-targets), a file with `hgvs_nt` and no `hgvs_pro` must use the `n.` prefix, even when the target is a coding sequence. For example, write `n.38T>C`, not `c.38T>C`. The `c.` prefix is accepted only when `hgvs_pro` is also filled. For an [accession-based target](targets.md#accession-based-targets), a file with only `hgvs_nt` uses the prefix that fits the accession.
+
+The score file and the count file are each checked on their own, so a count file must fill the same variant columns as its score file.
 
 MaveDB validates submitted variants against the score set's target sequence to ensure correctness. However, intronic variants cannot be validated because the target sequence only covers the mutagenized region (typically exonic sequence). MaveDB accepts intronic variants and their scores but they are stored without validation.
 
 !!! note
     Datasets with only `hgvs_pro` variants can specify nucleotide target sequences. The target sequence will be translated using the [standard amino acid translation table](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi?chapter=cgencodes#SG1) for validation.
 
-The `hgvs_splice` variants are not validated against a transcript model or target sequence. This is a convenience feature for datasets that contain splice variants; most datasets will not use `hgvs_splice`. Datasets that use `hgvs_splice` must also have `hgvs_nt`, and the `hgvs_nt` variants must use the `g.` prefix.
+The `hgvs_splice` variants are not validated against a transcript model or target sequence. This is a convenience feature for datasets that contain splice variants; most datasets will not use `hgvs_splice`. Datasets that use `hgvs_splice` must also fill `hgvs_nt`, and the `hgvs_nt` variants must use the `g.` prefix. The `hgvs_pro` column is optional for these datasets: the `hgvs_splice` variants use `c.` when `hgvs_pro` is filled and `n.` when it is not.
 
 ### Index column
 
-MaveDB uses one variant column as the **index column** (primary key) for each dataset. The index column uniquely identifies each variant in the score set — every value in this column must be unique, and it is used internally to link score and count data for the same variant.
+MaveDB uses one variant column as the **index column** (primary key) for each dataset. The index column uniquely identifies each variant in the score set — it must be filled on every row, every value in it must be unique, and it is used internally to link score and count data for the same variant.
 
 MaveDB selects the index column automatically based on which columns are present:
 
 1. **`hgvs_nt`** is used as the index column if present.
 2. **`hgvs_pro`** is used as the index column if `hgvs_nt` is not present.
-3. **`guide_sequence`** is used as the index column for [base editor datasets](#base-editor-data), replacing `hgvs_nt`.
+3. **`guide_sequence`** is used as the index column for [base editor datasets](#base-editor-data), in place of `hgvs_nt`.
 
 This means that if your dataset includes both `hgvs_nt` and `hgvs_pro`, the nucleotide column determines uniqueness. Two rows may share the same `hgvs_pro` value (e.g., synonymous nucleotide variants that produce the same protein change), but each `hgvs_nt` value must be unique.
 
@@ -40,17 +75,17 @@ This means that if your dataset includes both `hgvs_nt` and `hgvs_pro`, the nucl
 
 "Fully-qualified variants" refer to variants submitted with complete information about their transcript or relative sequence. For [accession-based targets](targets.md#accession-based-targets), this means variants are submitted with respect to a specific RefSeq or Ensembl transcript (e.g., `NM_000546.5:c.215C>G`). When submitting accession-based targets, MaveDB requires fully-qualified variants to ensure unambiguous mapping to the target sequence.
 
-For [sequence-based targets](targets.md#sequence-based-targets), fully-qualified variants include the full sequence context of the variant. When you are submitting variants with respect to a single sequence-based target, your variants need not be fully qualified. However, if you are submitting variants with respect to multiple sequence-based targets, MaveDB requires fully-qualified variants to ensure unambiguous mapping to the correct target sequence. You should use the target label as the prefix for the variant (e.g., `target1:c.215C>G`).
+For [sequence-based targets](targets.md#sequence-based-targets), fully-qualified variants include the full sequence context of the variant. When you are submitting variants with respect to a single sequence-based target, your variants must not be fully qualified: write `c.215C>G`, not `target1:c.215C>G`. However, if you are submitting variants with respect to multiple sequence-based targets, MaveDB requires fully-qualified variants to ensure unambiguous mapping to the correct target sequence. You should use the target label as the prefix for the variant (e.g., `target1:c.215C>G`).
 
 For more information on targets, see the [Targets](targets.md) section.
 
 ### Base editor data
 
-If you are submitting data from a base editor experiment, you must also include a `guide_sequence` column in your score and/or count data table. This column should contain the guide RNA sequence used to generate each variant. For base editor datasets, `guide_sequence` replaces `hgvs_nt` as the [index column](#index-column) and must be unique.
+If you are submitting data from a base editor experiment, you must also include a `guide_sequence` column in your score and/or count data table. This column should contain the guide RNA sequence used to generate each variant. For base editor datasets, `guide_sequence` is the [index column](#index-column) and must be unique. It does not take the place of the `hgvs_nt` column, which base editor files should still include.
 
 ## Score table columns
 
-All score tables must have a column named `score` that describes the score of that variant in the assay. Score tables may have any number of additional numeric columns.
+All score tables must have a column named `score` that describes the score of that variant in the assay. The `score` column must be numeric. Score tables may have any number of additional columns, each of which holds either numbers or text, but not a mix of the two.
 
 Suggested numeric columns include a standard deviation or variance, or some other measure of uncertainty for the score such as a 95% confidence interval (represented as two columns, e.g., `ci_lower` and `ci_upper`).
 
@@ -65,7 +100,9 @@ Here is a short excerpt from the score table for [urn:mavedb:00000003-a-1](https
 
 This dataset uses `hgvs_nt` as the [index column](#index-column). It has several additional data columns with the scores and error estimates for multiple biological replicates.
 
-Note that some variants do not have a score. This is permitted (and encouraged) for variants that were observed in the experiment but did not have a score calculated for them (e.g., due to low counts or missing data). These variants should be included in the score table with `NA` values for the score and any additional columns.
+Note that some variants do not have a score. This is permitted (and encouraged) for variants that were observed in the experiment but did not have a score calculated for them (e.g., due to low counts or missing data). These variants should be included in the score table with `NA` values for the score and any additional columns. See [Missing values](#missing-values) for the other accepted markers.
+
+The `hgvs_splice` column in this example is empty and could be left out of the file.
 
 | hgvs_nt | hgvs_splice | hgvs_pro | score | SE | epsilon |
 |---------|-------------|----------|-------|----|---------|
@@ -88,7 +125,7 @@ Note that some variants do not have a score. This is permitted (and encouraged) 
 
 Count data are optional for MaveDB score sets, but are strongly recommended. Including count data improves reproducibility and allows others to reanalyze your data with different scoring methods.
 
-Count tables use the same [variant columns](#variant-columns) and [index column](#index-column) as score tables. There are no required data columns beyond the variant identifiers — MaveDB is intentionally flexible to support a wide range of experimental designs.
+Count tables use the same [variant columns](#variant-columns) and [index column](#index-column) as score tables. A count table needs at least one data column besides the variant columns, every data column must be numeric, and none may be named `score`. Beyond that there are no required columns — MaveDB is intentionally flexible to support a wide range of experimental designs.
 
 !!! tip
     Score and count tables must share the same set of variants and the same index column, but they do not need to have the same additional columns. For example, your score table may have a `score` column and a `standard_error` column, while your count table may have `input_count_rep1`, `input_count_rep2`, `selection_count_rep1`, and `selection_count_rep2` columns.

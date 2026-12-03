@@ -4,8 +4,8 @@ User account authentication in MaveDB is handled through [ORCID](https://orcid.o
 
 Your MaveDB account is created automatically the first time you log in to MaveDB with your ORCID iD.
 
-!!! warning "Contributors must log in first"
-    To be added as a contributor to a dataset, you must have an account on MaveDB. This means that even if you have an ORCID iD, you will not be able to access private datasets or be added as a contributor until you have logged in to MaveDB at least once to create your account.
+!!! note "Contributors can be added before they sign in"
+    A dataset owner can add you as a contributor using your ORCID iD, even if you have never signed in to MaveDB. You gain access to those datasets the first time you sign in with that ORCID iD.
 
 <figure markdown="span">
   ![MaveDB profile settings page showing email and API key fields](../images/settings_page.png)

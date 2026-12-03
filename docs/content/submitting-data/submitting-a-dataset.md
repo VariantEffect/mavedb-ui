@@ -9,12 +9,12 @@ To start a form, sign in, open the **Add Dataset** menu in the navigation bar, a
 | Item | Experiment | Score set | Details |
 |---|---|---|---|
 | Title, short description, abstract, methods | Required | Required | [Free text metadata](metadata-guide.md#free-text-metadata) |
-| Target sequence or accession | | Required | [Targets](targets.md) |
+| Target sequence (as a FASTA file) or accession | | Required | [Targets](targets.md) |
 | Score CSV file | | Required | [Data Formats](data-formats.md) |
 | License | | Required (defaults to CC0) | [Licenses](metadata-guide.md#licenses) |
 | Publication identifiers (PubMed, bioRxiv, medRxiv, DOI) | Recommended | Recommended | [Publication details](metadata-guide.md#publication-details) |
 | DOIs for other resources, such as code or external datasets | Recommended | Recommended | [DOIs](metadata-guide.md#digital-object-identifiers-dois) |
-| Contributor ORCID iDs (each must have signed in to MaveDB once) | Recommended | Recommended | [Contributors](metadata-guide.md#contributors) |
+| Contributor ORCID iDs | Recommended | Recommended | [Contributors](metadata-guide.md#contributors) |
 | Raw data accessions (SRA, ArrayExpress, and others) | Recommended | | [Raw data accessions](metadata-guide.md#raw-data-accessions) |
 | Controlled keywords | Recommended | | [Keywords](metadata-guide.md#keywords) |
 | Count CSV file | | Recommended | [Count tables](data-formats.md#count-table-columns) |
@@ -32,12 +32,12 @@ Saving the experiment also creates its experiment set.
 
 ## Creating a score set
 
-1. **Experiment & context.** Choose the experiment this score set belongs to. Here you also say whether the score set [supersedes](publishing.md#superseding-a-score-set) a published one, or is a [meta-analysis](organizing-your-study.md#meta-analysis-score-sets-analyses-of-existing-scores) of existing score sets.
-2. **Score set details.** Enter the free text metadata, license, publications, and contributors. Publications from the experiment are filled in for you; remove any that don't apply. Describe read filtering, the scoring model, and any extra data columns in the methods.
+1. **Experiment & context.** Choose the experiment this score set belongs to. If the score set instead [supersedes](publishing.md#superseding-a-score-set) a published one, or is a [meta-analysis](organizing-your-study.md#meta-analysis-score-sets-analyses-of-existing-scores) of existing score sets, say so here. You then choose those score sets rather than an experiment.
+2. **Score set details.** Enter the free text metadata, license, publications, and contributors. The abstract, contributors, DOIs, and publications from the experiment are filled in for you; change any that don't apply. Describe read filtering, the scoring model, and any extra data columns in the methods.
 3. **Targets.** Say whether the variant library was built from a mutagenized construct (see [Choosing a target type](targets.md#choosing-a-target-type)), whether this is base editor data, and whether the score set has more than one target.
-4. **Target details** (one step per target). Enter the target's sequence or accession and its metadata. See [Targets](targets.md).
-5. **Score calibration.** Optionally add a [score calibration](../reference/score-calibrations.md). You can also add one later from the score set page. [Calibration controls](../reference/score-calibrations.md#calibration-controls) can only be added afterward, by editing the calibration once the scores are processed.
-6. **Variant scores.** Upload the score CSV file, and optionally the count CSV file and column metadata files. MaveDB validates every variant against the target; see [Troubleshooting](../troubleshooting.md) if validation fails.
+4. **Target 1**, **Target 2**, and so on (one step per target). Upload the target's sequence as a FASTA file, or choose its accession, and enter its metadata. See [Targets](targets.md).
+5. **Score calibration.** Optionally add a [score calibration](../reference/score-calibrations.md). You can also add one later from the score set page. Two things can only be done afterward, by editing the calibration once the scores are processed: assigning classes to variants [from a file](../reference/score-calibrations.md#functional-classifications), and adding [calibration controls](../reference/score-calibrations.md#calibration-controls).
+6. **Variant scores.** Upload the score CSV file, and optionally the count CSV file and column metadata files. Check the files against the [file rules](data-formats.md#file-rules) first. MaveDB validates every variant against the target; see [Troubleshooting](../troubleshooting.md) if validation fails.
 
 ## After saving
 

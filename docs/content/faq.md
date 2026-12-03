@@ -6,7 +6,7 @@
     [ORCID](https://orcid.org/) (Open Researcher and Contributor ID) is a free, unique, persistent identifier for researchers. MaveDB uses ORCID for authentication -- it is how you log in and how your contributions are attributed to you. You can [register for an ORCID iD](https://orcid.org/register) for free.
 
 ??? question "How do I create a MaveDB account?"
-    MaveDB accounts are created automatically the first time you log in using your [ORCID iD](https://orcid.org/). Simply click the **Log in** button on the MaveDB website and authenticate through ORCID. See [User Accounts](getting-started/accounts.md) for more details.
+    MaveDB accounts are created automatically the first time you log in using your [ORCID iD](https://orcid.org/). Simply click the **Sign in** button on the MaveDB website and authenticate through ORCID. See [User Accounts](getting-started/accounts.md) for more details.
 
 ??? question "Do I need an account to browse or download public data?"
     No. All published datasets in MaveDB are publicly accessible without an account. You only need to log in if you want to [submit data](submitting-data/index.md), access private (unpublished) datasets, or use the [API with authentication](programmatic-access/api-quickstart.md#authentication).
@@ -22,16 +22,16 @@
 ## Submitting data
 
 ??? question "What file formats does MaveDB accept for variant data?"
-    MaveDB accepts variant score and count data in **CSV format**. Score tables must contain a `score` column and at least one variant identifier column (`hgvs_nt`, `hgvs_splice`, or `hgvs_pro`). All variants must be described using [MAVE-HGVS](https://www.mavedb.org/docs/mavehgvs/index.html) notation. See the [Data Formats](submitting-data/data-formats.md) page for detailed requirements and examples.
+    MaveDB accepts variant score and count data in **CSV format**. Score tables must contain a `score` column and a variant column (`hgvs_nt` or `hgvs_pro`) that is filled on every row. All variants must be described using [MAVE-HGVS](https://www.mavedb.org/docs/mavehgvs/index.html) notation. See the [Data Formats](submitting-data/data-formats.md) page for detailed requirements and examples.
 
 ??? question "What metadata is required when uploading a dataset?"
     At a minimum, every experiment and score set requires a **title**, **short description**, **abstract**, and **methods** section. Score sets additionally require at least one **target** (sequence or accession), a **license** selection, and a **score CSV file**. See [What to have ready](submitting-data/submitting-a-dataset.md#what-to-have-ready) for the full list of required and recommended items.
 
 ??? question "Can I update my data after publishing?"
-    After publication, most free-text metadata (title, short description, abstract, methods) can still be revised, and changes are tracked. However, certain fields -- including the target, scores, and counts -- become un-editable after publication. To correct the data itself, [supersede](submitting-data/publishing.md#superseding-a-score-set) the score set with a corrected replacement.
+    After publication, the target, scores, and counts become un-editable. Everything else can still be revised, including the free-text metadata, contributors, publications, DOIs, license, and data usage policy. To correct the data itself, [supersede](submitting-data/publishing.md#superseding-a-score-set) the score set with a corrected replacement.
 
 ??? question "What is the difference between sequence-based and accession-based targets?"
-    The choice depends on how your variants were introduced. If you mutagenized a construct, such as a cDNA library in a deep mutational scan, paste the sequence you mutagenized (**sequence-based**). Do this even if the sequence matches a RefSeq or Ensembl reference exactly; you can link that accession to the target ([why](submitting-data/targets.md#why-we-recommend-a-sequence-based-target-for-constructs)). If you edited variants into the genome at their native locus, such as in saturation genome editing, provide the RefSeq or Ensembl accession for that locus (**accession-based**). Both target types support [variant mapping](mapping/forward-mapping.md) to genomic coordinates. See the [Targets](submitting-data/targets.md) page for details on both approaches.
+    The choice depends on how your variants were introduced. If you mutagenized a construct, such as a cDNA library in a deep mutational scan, upload the sequence you mutagenized as a FASTA file (**sequence-based**). Do this even if the sequence matches a RefSeq or Ensembl reference exactly; you can still link that accession to the target ([why](submitting-data/targets.md#why-we-recommend-a-sequence-based-target-for-constructs)). If you edited variants into the genome at their native locus, such as in saturation genome editing, provide the RefSeq or Ensembl accession for that locus (**accession-based**). Both target types support [variant mapping](mapping/forward-mapping.md) to genomic coordinates. See the [Targets](submitting-data/targets.md) page for details on both approaches.
 
 ??? question "What is MAVE-HGVS?"
     [MAVE-HGVS](https://www.mavedb.org/docs/mavehgvs/index.html) is a subset of the HGVS nomenclature tailored for multiplex assay data. It supports the variant types commonly found in MAVE experiments while enforcing consistent formatting. All variant identifiers in MaveDB score and count files must use MAVE-HGVS notation. See the [MAVE-HGVS documentation](https://www.mavedb.org/docs/mavehgvs/index.html) for the full specification.
@@ -55,7 +55,7 @@
 ## Licensing
 
 ??? question "What license is my data published under?"
-    When uploading a score set, you can choose from three Creative Commons licenses: **CC0** (public domain, the default), **CC BY 4.0** (attribution), or **CC BY-SA 4.0** (attribution, share-alike). The license is listed in the header of downloaded CSV files and in the API response. See the [Metadata Guide](submitting-data/metadata-guide.md#licenses) for details.
+    When uploading a score set, you can choose from three Creative Commons licenses: **CC0** (public domain, the default), **CC BY 4.0** (attribution), or **CC BY-SA 4.0** (attribution, share-alike). The license is shown on the score set page and in the API response. See the [Metadata Guide](submitting-data/metadata-guide.md#licenses) for details.
 
 ??? question "Can I change the license after publishing?"
     Yes, the license can be changed after publication. However, previously downloaded copies of the dataset will retain the license they were downloaded under. Note that only CC0-licensed datasets are included in the [Zenodo bulk download archive](finding-data/downloading.md#bulk-downloads-via-zenodo).

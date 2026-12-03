@@ -34,7 +34,7 @@ Key points:
 - **Only the owner can publish** a score set. Contributors cannot publish on the owner's behalf.
 - **Only the owner can delete** a private resource. Contributors cannot delete resources they are added to.
 - **Any authenticated user** can add a score set to a published experiment or add a [calibration](score-calibrations.md) to a published score set.
-- Editing published resources is limited to free-text metadata (title, short description, abstract, methods). Target, score, and count data become un-editable after publication.
+- Target, score, and count data become un-editable after publication. All other metadata on a published score set can still be edited, including the free-text fields, contributors, publications, DOIs, license, and data usage policy.
 
 ## Score calibrations
 

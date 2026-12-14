@@ -13,7 +13,7 @@ Experiments and score sets both have descriptive free text fields: **title**, **
 !!! note
     These four fields are required when uploading an experiment or score set.
 
-While the title and short description are plain text, the abstract and methods support [Markdown](https://daringfireball.net/projects/markdown/) formatting with embedded equations using [MathML](https://www.w3.org/Math/), converted using [Pandoc](https://pandoc.org/).
+While the title and short description are plain text, the abstract and methods support [Markdown](https://daringfireball.net/projects/markdown/) formatting with embedded equations using [MathML](https://www.w3.org/Math/).
 
 **Title**
 :   The title of the experiment or score set, to be displayed at the top of the record page.
@@ -63,18 +63,18 @@ Publications can be included by entering their [PubMed ID](https://pubmed.ncbi.n
 You will also have the option to indicate a primary publication for the experiment or score set. This publication will be more prominently displayed and should describe the research contribution to which this experiment or score set is most closely related.
 
 !!! note
-    When creating a score set through the web interface, publications from the parent experiment are automatically populated in the score set form. These can be removed if they are not relevant to the specific score set. The API does not auto-populate experiment publications.
+    When creating a score set through the web interface, the abstract, contributors, DOIs, and publications from the parent experiment are automatically populated in the score set form. Change or remove any that are not relevant to the specific score set. Later changes to the experiment are not copied to the score set, and the API does not auto-populate anything from the experiment.
 
 ### Contributors
 
 When a record in MaveDB is created and assigned a [temporary accession number](../reference/accession-numbers.md#temporary-accession-numbers), it is only accessible to the **owner** (the user who created the record).
 
-The owner can add additional users to the record by editing the record and specifying that user's [ORCID iD](https://orcid.org/) in the Contributors field. The prospective contributor must have logged into MaveDB at least once, or you will be unable to add them.
+The owner can add additional users to the record by editing the record and specifying that user's [ORCID iD](https://orcid.org/) in the Contributors field. The contributor does not need a MaveDB account yet: any valid ORCID iD can be added, and the contributor gains access the first time they sign in to MaveDB with it.
 
 !!! warning
-    Contributors added to a dataset will not automatically be added as contributors to associated records. You will need to add them separately in each record form.
+    Contributors added to a record that already exists are not added to its associated records. You will need to add them separately in each record form.
 
-    For instance, contributors added to an experiment will not automatically be added as contributors to associated score sets, nor will contributors added to a score set be added to the associated experiment.
+    For instance, contributors added to an experiment will not be added to the score sets it already has, nor will contributors added to a score set be added to the associated experiment. The one exception is the new score set form, which starts with the experiment's contributors filled in.
 
 Contributors can view, edit, and upload data to a record, but only the owner can publish or delete it. See [Permissions](../reference/permissions.md) for the full rules.
 
@@ -127,9 +127,9 @@ When uploading score set information to the database, the user can choose one of
 !!! note
     Only datasets licensed under CC0 will be included as part of the [bulk download archive](../finding-data/downloading.md#bulk-downloads-via-zenodo).
 
-By default, new score sets will have the CC0 license. The license can be changed after publication, but previously downloaded copies of the dataset will retain the license they were downloaded under. The license is listed in the header of [downloaded CSV files](../finding-data/downloading.md) and also in the [API](../programmatic-access/api-quickstart.md).
+By default, new score sets will have the CC0 license. The license can be changed after publication, but previously downloaded copies of the dataset will retain the license they were downloaded under. The license is shown on the score set page and returned by the [API](../programmatic-access/api-quickstart.md). It is not written into [downloaded CSV files](../finding-data/downloading.md).
 
-Users also have the option of adding a free-text data usage policy to a score set, such as terms that dictate use of pre-publication data. For example, data producers may wish to assert their right to publish the results of certain analyses first. The data usage policy will be added to the header of any downloaded data files if one is present.
+Users also have the option of adding a free-text data usage policy to a score set, such as terms that dictate use of pre-publication data. For example, data producers may wish to assert their right to publish the results of certain analyses first. The data usage policy is shown on the score set page and returned by the API. It is not written into downloaded data files, so people who receive a file from someone else will not see it.
 
 ## See also
 

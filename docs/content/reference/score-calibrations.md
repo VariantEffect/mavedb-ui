@@ -16,7 +16,7 @@ The baseline score represents the expected score for a variant that has no effec
 The baseline score should be provided as a numeric value along with a description of how it was determined. For example, if the baseline score is derived from the average score of known synonymous variants, this should be noted in the description. MaveDB uses the baseline score in the [heatmap](../finding-data/visualizations.md#heatmap) to set the color scale, and it is displayed along with the calibration information in the score set details.
 
 !!! tip "Relationship between baseline score and functional classifications"
-    When providing a baseline score and functional classifications categorized as `Normal`, it is required that the baseline score falls within the `Normal` classification range. This ensures that the baseline score serves as an appropriate reference point for interpreting other variant effect scores in the dataset. If the baseline score does not fall within the `Normal` classification range, users may be misled about the expected score for neutral variants, which could lead to incorrect interpretations of the data.
+    The baseline score may not fall inside a score range classified as `Abnormal` or `Not specified`. It may fall inside a `Normal` range or outside every range. A baseline score inside a non-normal range would mislead users about the expected score for neutral variants, so MaveDB rejects it.
 
 ## Functional classifications
 
@@ -43,12 +43,28 @@ Evidence strengths indicate the level of evidence that may be used for variant i
 
 - **Very Strong**
 - **Strong**
+- **Moderate+**
 - **Moderate**
 - **Supporting**
 
 You may assign a particular evidence strength to each functional classification. Note that for `Abnormal` classifications, you must provide a pathogenic evidence strength, while for `Normal` classifications, you must provide a benign evidence strength. For `Not specified` classifications, evidence strengths may not be submitted.
 
 You may also include odds of pathogenicity (`OddsPath`) values for each classification. These values provide a quantitative measure of the strength of evidence associated with each classification and may be used in variant interpretation. For more information on how OddsPath values relate to evidence strengths and recommendations for their application, see the guidelines provided by [Brnich et al., 2019](https://doi.org/10.1186/s13073-019-0690-2).
+
+If you give a classification both an OddsPath value and an evidence strength, the two must agree, or the calibration is not saved. MaveDB uses these thresholds:
+
+| OddsPath | Evidence strength it must be paired with |
+|---|---|
+| Greater than 350 | Pathogenic, Very Strong |
+| Greater than 18.6, up to 350 | Pathogenic, Strong |
+| Greater than 4.3, up to 18.6 | Pathogenic, Moderate |
+| Greater than 2.1, up to 4.3 | Pathogenic, Supporting |
+| 0.48 to 2.1 | None (leave the evidence strength empty) |
+| 0.23 to less than 0.48 | Benign, Supporting |
+| 0.053 to less than 0.23 | Benign, Moderate |
+| Less than 0.053 | Benign, Strong |
+
+No OddsPath value corresponds to Moderate+, so leave the OddsPath empty for a classification with that strength.
 
 ## Calibration metadata
 
@@ -62,7 +78,7 @@ Calibration metadata provides additional context about the score calibration, in
 
 In addition, users may provide three types of publication references (e.g., a DOI, PubMed ID, or bioRxiv/medRxiv ID) to support the calibration:
 
-- **Method sources**: The publication describing the calibration method — i.e., the overall approach used to derive functional classifications and evidence strengths from raw scores. Required for all calibrations.
+- **Method sources**: The publication describing the calibration method — i.e., the overall approach used to derive functional classifications and evidence strengths from raw scores. Required when functional classifications are provided; a calibration with only a baseline score does not need one.
 - **Threshold sources**: The publication describing how score thresholds or classification boundaries were determined. Required when functional classifications are provided.
 - **Evidence sources**: The publication describing how ACMG/AMP evidence strengths were assigned to the functional classifications. Required when evidence strengths are provided.
 

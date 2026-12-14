@@ -414,14 +414,14 @@ interface VariantScoreDescriptions {
 }
 
 export function variantScoreDescriptions(): VariantScoreDescriptions {
-  const docsUrl = `${config.appBaseUrl}/docs/mavedb/submitting-data/data-formats.html`
+  const docsUrl = `${config.appBaseUrl}/docs/mavedb/submitting-data/data-formats.html#file-rules`
   return {
     scoresFile: {
       hint: 'A CSV file with each row describing a single variant.',
       help: 'Load a scores file',
       detail:
-        'This file is required and should be a CSV file, with each row describing a single variant. For more information, see the ' +
-        `<a href="${docsUrl}" target="_blank">documentation</a>.`
+        'This file is required and should be a CSV file, with each row describing a single variant. Check it against the ' +
+        `<a href="${docsUrl}" target="_blank">file rules</a> before uploading.`
     },
     scoreColumnsMetadataFile: {
       hint: 'A JSON file describing score columns.',

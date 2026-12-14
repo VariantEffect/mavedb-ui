@@ -29,7 +29,7 @@ Sequence-based targets in MaveDB are based on the full sequence that was mutagen
 
 For datasets that target a single functional domain, only that part of the gene should be included as the target. If multiple discontinuous functional domains were included in a single experiment, the target sequence should be given with the intervening sequence so that coordinates can be mapped back to a full-length reference.
 
-When uploading a sequence-based target to MaveDB, the uploader must provide the target sequence. If variants describing nucleotide changes are present, the target sequence must be a DNA sequence. See [Data Formats](data-formats.md#variant-columns) for details on how variants are described relative to target sequences.
+When uploading a sequence-based target to MaveDB, the uploader must provide the target sequence as a [FASTA file](#sequence-based-target-metadata). If variants describing nucleotide changes are present, the target sequence must be a DNA sequence. See [Data Formats](data-formats.md#variant-columns) for details on how variants are described relative to target sequences.
 
 !!! tip "Target sequence translation"
     If you provide a DNA target sequence with protein-level variants (`hgvs_pro`), MaveDB will automatically translate the sequence using the [standard genetic code](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi?chapter=cgencodes#SG1) for validation and mapping. Non-standard codon usage is not supported.
@@ -64,16 +64,16 @@ For example, the target sequence for [urn:mavedb:00000002-a-1](https://mavedb.or
 :   The [RefSeq](https://www.ncbi.nlm.nih.gov/refseq/) identifier corresponding to the target sequence, if applicable.
 
 **Taxonomy**
-:   The organism that the target sequence is derived from, if applicable. MaveDB uses the [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) controlled vocabulary for organism names.
+:   The organism that the target sequence is derived from. This field is required. MaveDB uses the [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) controlled vocabulary for organism names.
 
 **Sequence type**
 :   The type of sequence provided for the target. This should be one of the following controlled vocabulary terms:
 
     - DNA
-    - amino acid
+    - protein
 
-**Sequence**
-:   The full sequence of the target used in the experiment. This should be provided as a plain text string containing only valid characters for the specified sequence type (DNA or amino acid).
+**Reference sequence**
+:   The full sequence of the target used in the experiment, uploaded as a FASTA file. The form has no box to paste a sequence into, so have the file ready. The file must hold exactly one sequence, containing only valid characters for the specified sequence type (DNA or protein).
 
 ## Accession-based targets
 
@@ -91,7 +91,7 @@ When uploading an accession-based target to MaveDB, you may supply either a [Ref
 MaveDB uses both [CDOT](https://cdot.cc) and [SeqRepo](https://github.com/biocommons/seqrepo) to retrieve and cache sequences and metadata for accession-based targets. For more information about how we use these services, see the [external integrations](../finding-data/external-integrations.md) section. After upload, MaveDB performs [variant mapping](../mapping/forward-mapping.md) using the target information to link variants to genomic coordinates.
 
 !!! info "See also"
-    [Base editor score sets](data-formats.md#base-editor-data) use accession-based targets. Their score and count files also need a `guide_sequence` column, which replaces `hgvs_nt` as the index column.
+    [Base editor score sets](data-formats.md#base-editor-data) use accession-based targets. Their score and count files also need a `guide_sequence` column, which is used as the index column in place of `hgvs_nt`.
 
 ### Accession-based target metadata
 
@@ -117,9 +117,11 @@ Some experiments may describe variants relative to two or more distinct sequence
 
 Each target should be described using either the sequence-based or accession-based target format described above. A single score set may not mix sequence-based and accession-based targets; all targets associated with a given score set must use the same target format.
 
-In a multi-target score set, each variant must say which target it is relative to. Give each target a **Label** in the score set form (no spaces or colons), and prefix each variant with that label. The label is optional for single-target score sets and required for multi-target ones.
+In a multi-target score set, each variant must say which target it is relative to.
 
-For example, if a score set has two targets labeled `TP53` and `MDM2`, a variant in TP53 might be written `TP53:p.Arg175His` and a variant in MDM2 `MDM2:p.Gly58Ser`.
+For sequence-based targets, give each target a **Label** in the score set form (no spaces or colons), and prefix each variant with that label. The label is optional for single-target score sets and required for multi-target ones. For example, if a score set has two targets labeled `TP53` and `MDM2`, a variant in TP53 might be written `TP53:p.Arg175His` and a variant in MDM2 `MDM2:p.Gly58Ser`. In a single-target score set, leave the label off the variants (`p.Arg175His`).
+
+For accession-based targets, prefix each variant with its target's accession, as you would for a [single accession-based target](#accession-based-targets).
 
 ## See also
 

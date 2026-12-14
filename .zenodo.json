@@ -1,0 +1,7 @@
+{
+  "title": "MaveDB UI",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "agpl-3.0-only",
+  "keywords": ["MaveDB", "multiplexed assays of variant effect", "MAVE", "variant effect"]
+}

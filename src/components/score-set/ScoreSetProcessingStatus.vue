@@ -16,6 +16,9 @@
     <MvStatusMessage v-else-if="scoreSet.processingState === 'failed'" severity="error">
       Failed to process score and/or count data: {{ scoreSet.processingErrors?.exception }}.
       <button class="ml-1 cursor-pointer font-semibold underline" @click="scrollToVariants">View errors &darr;</button>
+      <a class="ml-2 font-semibold underline" :href="UPLOAD_ERRORS_DOCS_URL" rel="noopener" target="_blank"
+        >Troubleshooting guide</a
+      >
     </MvStatusMessage>
 
     <MvStatusMessage v-else-if="scoreSet.processingState === 'incomplete'" severity="warn">
@@ -45,9 +48,12 @@
 import {computed, type PropType} from 'vue'
 
 import MvStatusMessage from '@/components/common/MvStatusMessage.vue'
+import config from '@/config'
 import type {components} from '@/schema/openapi'
 
 const MAPPING_IN_PROGRESS_STATES = ['pending_variant_processing', 'processing', 'queued']
+
+const UPLOAD_ERRORS_DOCS_URL = `${config.appBaseUrl}/docs/mavedb/troubleshooting.html#variant-validation-errors`
 
 const props = defineProps({
   scoreSet: {

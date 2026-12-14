@@ -80,13 +80,23 @@ response = requests.post(
     json=data,
     headers=HEADERS,
 )
-created = response.json()
-print(f"Created experiment: {created['urn']}")
+response.raise_for_status()
+experiment_urn = response.json()["urn"]
+print(f"Created experiment: {experiment_urn}")
 ```
 
 ## Creating a score set
 
 Score sets require at least one [target](../submitting-data/targets.md) and a [license](../submitting-data/metadata-guide.md#licenses). The example below uses a sequence-based target; see [Accession-based targets](#accession-based-target-example) for the alternative.
+
+The license is given by its numeric ID. Look the ID up rather than assuming it, because the IDs are not consecutive:
+
+```python
+for active_license in requests.get(f"{BASE_URL}/licenses/active").json():
+    print(active_license["id"], active_license["shortName"])
+```
+
+At the time of writing this prints `1 CC0`, `3 CC BY 4.0` and `6 CC BY-SA 4.0`. The API refuses a license that is not in this list.
 
 ```python
 import requests
@@ -107,14 +117,14 @@ target = TargetGeneCreate(
     ),
 )
 
-# Create the score set (license_id: 1=CC0, 2=CC-BY-4.0, 3=CC-BY-SA-4.0)
+# Create the score set
 score_set = ScoreSetCreate(
     title="BRCA1 RING domain functional scores",
     short_description="Variant effect scores from yeast two-hybrid assay",
     abstract_text="We measured the effect of BRCA1 RING domain variants...",
     method_text="Scores were calculated using Enrich2...",
-    experiment_urn="tmp:abc123-def456",  # URN of the parent experiment
-    license_id=1,
+    experiment_urn=experiment_urn,  # URN of the experiment created above
+    license_id=1,  # CC0; see the license lookup above
     target_genes=[target],
 )
 
@@ -126,30 +136,68 @@ response = requests.post(
     json=data,
     headers=HEADERS,
 )
-created = response.json()
-print(f"Created score set: {created['urn']}")
+response.raise_for_status()
+score_set_urn = response.json()["urn"]
+print(f"Created score set: {score_set_urn}")
 ```
 
-After creating the score set, upload your data files in a single multipart request to the variants endpoint. The `scores_file` is required; `counts_file`, `score_columns_metadata`, and `count_columns_metadata` are optional:
+After creating the score set, upload your data files in a single multipart request to the variants endpoint. The `scores_file` is required; `counts_file`, `score_columns_metadata`, and `count_columns_metadata` are optional. The two [column metadata](../submitting-data/data-formats.md#metadata-files) fields are sent as form fields holding a JSON string, not as files:
 
 ```python
-score_set_urn = created["urn"]
+import json
 
 files = {
     "scores_file": ("scores.csv", open("scores.csv", "rb"), "text/csv"),
     "counts_file": ("counts.csv", open("counts.csv", "rb"), "text/csv"),  # Optional
 }
+form_fields = {  # Optional
+    "score_columns_metadata": json.dumps({"SE": {"description": "Standard error of the score"}}),
+}
 
 response = requests.post(
     f"{BASE_URL}/score-sets/{score_set_urn}/variants/data",
     files=files,
+    data=form_fields,
     headers=HEADERS,
 )
+response.raise_for_status()
+```
+
+### Checking that the upload was processed
+
+The upload request returns as soon as the files are received. MaveDB then validates the variants in the background, so fetch the score set again to see the result:
+
+```python
+import time
+
+while True:
+    score_set = requests.get(f"{BASE_URL}/score-sets/{score_set_urn}", headers=HEADERS).json()
+    if score_set["processingState"] != "processing":
+        break
+    time.sleep(10)
+
+if score_set["processingState"] == "failed":
+    errors = score_set["processingErrors"]
+    print(errors["exception"])  # Summary of what went wrong
+    for line in errors["detail"]:  # One line per problem, when available
+        print(line)
+```
+
+`processingState` is `success` once the variants are stored. If it is `failed`, fix the file and upload it again to the same endpoint; see [Troubleshooting](../troubleshooting.md#variant-validation-errors) for what each message means. Variant mapping starts after processing succeeds, and the score set's `mappingState` field reports its progress.
+
+### Publishing
+
+A score set stays private, with a temporary URN, until you publish it. Publishing needs successfully processed variants. It assigns the permanent URN and [cannot be undone](../submitting-data/publishing.md), so check the private record first.
+
+```python
+response = requests.post(f"{BASE_URL}/score-sets/{score_set_urn}/publish", headers=HEADERS)
+response.raise_for_status()
+print(f"Published as: {response.json()['urn']}")
 ```
 
 ### Accession-based target example
 
-For experiments that use a known reference sequence (e.g., saturation genome editing), use `TargetAccessionCreate` instead of `TargetSequenceCreate`:
+For experiments that use a known reference sequence (e.g., saturation genome editing), use `TargetAccessionCreate` instead of `TargetSequenceCreate`. It needs either `gene` (for a transcript accession) or `assembly` (for a chromosome accession):
 
 ```python
 from mavedb.view_models.target_gene import TargetGeneCreate

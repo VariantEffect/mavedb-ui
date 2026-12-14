@@ -6,7 +6,7 @@ Before you upload, decide how your study maps onto MaveDB's records: [experiment
 
 An experiment set is a container for related experiments. Group them in whatever way best organizes your data: for example, one set per publication, or one set per target.
 
-You don't create experiment sets directly. MaveDB creates one when you save its first experiment. To add another experiment to an existing set, use the **Add an experiment** button on the experiment set page.
+You don't create experiment sets directly. MaveDB creates one when you save its first experiment. To add another experiment to an existing set, use the **Add experiment** button on the experiment set page.
 
 ## Experiments: one per functional assay
 
